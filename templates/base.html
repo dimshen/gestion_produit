@@ -1,0 +1,23 @@
+{% load static %}<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Gestion des produits{% endblock %}</title>
+<link rel="icon" type="image/webp" href="{% static 'favicon.webp' %}">
+<link rel="stylesheet" href="{% static 'app.css' %}">
+</head>
+<body>
+<header><nav aria-label="Navigation principale">
+<a class="brand" href="{% url 'dashboard' %}"><img class="brand-mark" src="{% static 'logo-dimshen.svg' %}" width="60" height="60" alt="DIMsHEN">Gestion des produits</a>
+{% if user.is_authenticated %}
+<a href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == "dashboard" %}aria-current="page"{% endif %}>Tableau de bord</a>
+<a href="{% url 'products' %}" {% if request.resolver_match.url_name == "products" or request.resolver_match.url_name == "product_add" or request.resolver_match.url_name == "product_edit" %}aria-current="page"{% endif %}>Produits</a>
+<a href="{% url 'history' %}" {% if request.resolver_match.url_name == "history" or request.resolver_match.url_name == "movement" or request.resolver_match.url_name == "edit_payment_status" and request.GET.source != "ventes" %}aria-current="page"{% endif %}>Mouvements</a>
+<a href="{% url 'sales' %}" {% if request.resolver_match.url_name == "sales" or request.resolver_match.url_name == "sale_add" or request.resolver_match.url_name == "sale_edit" or request.resolver_match.url_name == "edit_payment_status" and request.GET.source == "ventes" %}aria-current="page"{% endif %}>Ventes</a>
+<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="quiet">Déconnexion</button></form>
+{% endif %}
+</nav></header>
+<main>
+{% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+{% block content %}{% endblock %}
+</main>
+</body></html>

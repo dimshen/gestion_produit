@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Produits{% endblock %}
+{% block content %}
+<div class="heading"><h1>Produits</h1><a class="button" href="{% url 'product_add' %}">Ajouter un produit</a></div>
+<section class="card">
+<form method="get" class="filter">
+<label>Rechercher <input type="search" name="q" value="{{ query }}" placeholder="Nom, référence ou catégorie"></label>
+<label class="check"><input type="checkbox" name="low" value="1" {% if low %}checked{% endif %}> Stocks bas</label>
+<button>Filtrer</button><a href="{% url 'products' %}">Réinitialiser</a>
+</form>
+<div class="table-wrap"><table>
+<thead><tr><th>Produit</th><th>Référence</th><th>Catégorie</th><th>Stock</th><th>Seuil</th><th>Actions</th></tr></thead>
+<tbody>{% for product in page %}
+<tr><td><strong>{{ product.name }}</strong></td><td>{{ product.reference }}</td><td>{{ product.category|default:"—" }}</td>
+<td><span class="badge {% if product.low_stock %}warning{% else %}in{% endif %}">{{ product.quantity }}{% if product.low_stock %} · Stock bas{% endif %}</span></td><td>{{ product.threshold }}</td>
+<td class="actions"><a href="{% url 'product_edit' product.pk %}">Modifier</a><a href="{% url 'movement' %}?produit={{ product.pk }}">Entrée / sortie</a><a href="{% url 'sale_add' %}?produit={{ product.pk }}">Vendre</a></td></tr>
+{% empty %}<tr><td colspan="6">Aucun produit trouvé.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "pagination.html" %}
+</section>
+{% endblock %}

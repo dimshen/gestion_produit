@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+<div class="hero-copy">
+<p class="hero-date">{{ today|date:"l j F Y" }}</p>
+<h1>Tableau de bord</h1>
+<p class="hero-summary">Suivez les mouvements du jour et repérez les produits à réapprovisionner.</p>
+<div class="actions">
+<a class="button" href="{% url 'movement' %}">Nouveau mouvement</a>
+<a class="button secondary" href="{% url 'products' %}">Voir les produits</a>
+</div>
+</div>
+<div class="hero-art" aria-hidden="true"><span></span></div>
+</section>
+<section class="metrics" aria-label="Indicateurs de stock">
+<a href="{% url 'products' %}"><span>Produits référencés</span><strong>{{ product_count }}</strong></a>
+<a href="{% url 'products' %}?low=1"><span>Stocks au seuil ou en dessous</span><strong>{{ alert_count }}</strong></a>
+<a href="{% url 'history' %}?day={{ today|date:'Y-m-d' }}"><span>Mouvements du jour</span><strong>{{ movement_count }}</strong></a>
+</section>
+<section class="card sales-recap" aria-labelledby="sales-recap-title">
+<div class="heading">
+<h2 id="sales-recap-title">Ventes du jour</h2>
+<a class="button secondary" href="{% url 'sales' %}?day={{ today|date:'Y-m-d' }}">Voir les ventes du jour</a>
+</div>
+<dl class="sales-totals">
+<div><dt>Nombre de ventes</dt><dd>{{ sale_count }}</dd></div>
+<div><dt>Total des ventes</dt><dd>{{ sales_total|floatformat:"-2g" }} Ar</dd></div>
+<div><dt>Montant payé</dt><dd>{{ paid_total|floatformat:"-2g" }} Ar</dd></div>
+<div><dt>Montant non payé</dt><dd>{{ unpaid_total|floatformat:"-2g" }} Ar</dd></div>
+</dl>
+<h3>Dernières ventes du jour</h3>
+{% for sale in recent_sales %}
+<div class="row">
+<div><a href="{% url 'sale_edit' sale.pk %}">{{ sale.product.name }}</a>
+<small>{{ sale.recorded_at|date:"H:i" }} · Qté {{ sale.quantity }}{% if sale.customer %} · {{ sale.customer }}{% endif %}</small></div>
+<div class="sale-amount"><strong>{{ sale.sale_total|floatformat:"-2g" }} Ar</strong>
+<span class="badge {% if sale.payment_status == 'PAID' %}in{% else %}warning{% endif %}">{{ sale.get_payment_status_display }}</span></div>
+</div>
+{% empty %}<p class="muted">Aucune vente enregistrée aujourd’hui.</p>{% endfor %}
+</section>
+<div class="sections">
+<section class="card"><h2>Alertes de stock</h2>
+{% for product in alerts %}
+<div class="row"><a href="{% url 'movement' %}?produit={{ product.pk }}">{{ product.name }} <small>{{ product.reference }}</small></a><span class="badge warning">{{ product.quantity }} en stock</span></div>
+{% empty %}<p class="muted">Aucune alerte de stock.</p>{% endfor %}
+<a class="more" href="{% url 'products' %}?low=1">Voir les stocks bas</a>
+</section>
+<section class="card"><h2>Activité du jour</h2>
+{% for item in movements %}
+<div class="row"><span>{{ item.product.name }} <small>{{ item.recorded_at|date:"H:i" }}</small></span><span class="badge {{ item.direction|lower }}">{{ item.get_direction_display }} · {{ item.quantity }}</span></div>
+{% empty %}<p class="muted">Aucun mouvement aujourd’hui.</p>{% endfor %}
+<a class="more" href="{% url 'history' %}">Voir l’historique</a>
+</section>
+</div>
+{% endblock %}
